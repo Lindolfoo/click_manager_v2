@@ -22,7 +22,7 @@ public class GaleriaController : ControllerBase
         _upload = upload;
     }
 
-    private int FotografoId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private int FotografoId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
 
     // GET /api/galeria/{ensaioId}
     [HttpGet("{ensaioId:int}")]

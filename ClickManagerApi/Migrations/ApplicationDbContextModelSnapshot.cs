@@ -37,8 +37,14 @@ namespace ClickManagerApi.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("FotografoId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Nome")
                         .IsRequired()
@@ -67,28 +73,6 @@ namespace ClickManagerApi.Migrations
                     b.HasIndex("FotografoId");
 
                     b.ToTable("Clientes");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CriadoEm = new DateTime(2026, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "marcela@cliente.local",
-                            FotografoId = 1,
-                            Nome = "MARCELA",
-                            Status = "Pausado",
-                            TipoEnsaio = "Casamento"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            CriadoEm = new DateTime(2026, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "virtor@cliente.local",
-                            FotografoId = 1,
-                            Nome = "Virtor",
-                            Status = "Ativo",
-                            TipoEnsaio = "Casamento"
-                        });
                 });
 
             modelBuilder.Entity("ClickManagerApi.Models.Entities.Contrato", b =>
@@ -130,24 +114,6 @@ namespace ClickManagerApi.Migrations
                         .IsUnique();
 
                     b.ToTable("Contratos");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CriadoEm = new DateTime(2026, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            EnsaioId = 1,
-                            Numero = "CTR16778",
-                            Status = "Assinado"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            CriadoEm = new DateTime(2026, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            EnsaioId = 2,
-                            Numero = "CTR13245673",
-                            Status = "Assinado"
-                        });
                 });
 
             modelBuilder.Entity("ClickManagerApi.Models.Entities.Disponibilidade", b =>
@@ -200,8 +166,14 @@ namespace ClickManagerApi.Migrations
                     b.Property<DateTime>("DataHora")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("FotografoId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Local")
                         .HasMaxLength(300)
@@ -236,36 +208,6 @@ namespace ClickManagerApi.Migrations
                     b.HasIndex("FotografoId");
 
                     b.ToTable("Ensaios");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            AtualizadoEm = new DateTime(2026, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            ClienteId = 1,
-                            CriadoEm = new DateTime(2026, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataHora = new DateTime(2026, 3, 25, 15, 0, 0, 0, DateTimeKind.Unspecified),
-                            FotografoId = 1,
-                            Local = "Sorocaba",
-                            Status = "Agendado",
-                            Titulo = "Festa 15 Anos Marcela",
-                            TotalImagens = 0,
-                            Valor = 700m
-                        },
-                        new
-                        {
-                            Id = 2,
-                            AtualizadoEm = new DateTime(2026, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            ClienteId = 2,
-                            CriadoEm = new DateTime(2026, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataHora = new DateTime(2026, 3, 24, 15, 0, 0, 0, DateTimeKind.Unspecified),
-                            FotografoId = 1,
-                            Local = "Igreja",
-                            Status = "Agendado",
-                            Titulo = "casamento",
-                            TotalImagens = 0,
-                            Valor = 200m
-                        });
                 });
 
             modelBuilder.Entity("ClickManagerApi.Models.Entities.Fotografo", b =>
@@ -320,18 +262,6 @@ namespace ClickManagerApi.Migrations
                         .IsUnique();
 
                     b.ToTable("Fotografos");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            AtualizadoEm = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CriadoEm = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "matheus@studio.com",
-                            Nome = "Matheus",
-                            PlanoAtivo = "pro",
-                            SenhaHash = "$2a$11$demo_hash_substituir_por_bcrypt"
-                        });
                 });
 
             modelBuilder.Entity("ClickManagerApi.Models.Entities.ImagemGaleria", b =>
@@ -492,30 +422,6 @@ namespace ClickManagerApi.Migrations
                     b.HasIndex("EnsaioId");
 
                     b.ToTable("Pagamentos");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CriadoEm = new DateTime(2026, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataPagamento = new DateTime(2026, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            EnsaioId = 1,
-                            Metodo = "Pix",
-                            Status = "Pago",
-                            Tipo = "Total",
-                            Valor = 700m
-                        },
-                        new
-                        {
-                            Id = 2,
-                            CriadoEm = new DateTime(2026, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DataPagamento = new DateTime(2026, 1, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            EnsaioId = 2,
-                            Metodo = "Pix",
-                            Status = "Pago",
-                            Tipo = "Total",
-                            Valor = 200m
-                        });
                 });
 
             modelBuilder.Entity("ClickManagerApi.Models.Entities.Cliente", b =>

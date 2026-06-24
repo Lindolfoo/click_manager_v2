@@ -76,7 +76,9 @@ public class Cliente
     [MaxLength(500)]
     public string? Observacoes { get; set; }
 
-    public DateTime CriadoEm  { get; set; } = DateTime.UtcNow;
+    public DateTime  CriadoEm  { get; set; } = DateTime.UtcNow;
+    public bool      IsDeleted  { get; set; } = false;
+    public DateTime? ExcluidoEm { get; set; }
 
     // Navegação
     public Fotografo?        Fotografo { get; set; }
@@ -109,8 +111,10 @@ public class Ensaio
     [MaxLength(500)]
     public string? Observacoes  { get; set; }
 
-    public DateTime CriadoEm     { get; set; } = DateTime.UtcNow;
-    public DateTime AtualizadoEm { get; set; } = DateTime.UtcNow;
+    public DateTime  CriadoEm     { get; set; } = DateTime.UtcNow;
+    public DateTime  AtualizadoEm { get; set; } = DateTime.UtcNow;
+    public bool      IsDeleted    { get; set; } = false;
+    public DateTime? ExcluidoEm   { get; set; }
 
     // Navegação
     public Fotografo?                Fotografo      { get; set; }

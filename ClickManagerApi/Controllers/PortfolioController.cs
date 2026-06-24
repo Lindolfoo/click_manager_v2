@@ -21,7 +21,29 @@ public class PortfolioController : ControllerBase
         _upload = upload;
     }
 
-    private int FotografoId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private int FotografoId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
+
+    private static bool IsUrlValida(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+        if (uri.Scheme != Uri.UriSchemeHttps) return false;
+        var host = uri.Host.ToLowerInvariant();
+        return !IsHostLocalOuPrivado(host);
+    }
+
+    private static bool IsHostLocalOuPrivado(string host)
+    {
+        if (host is "localhost" or "127.0.0.1" or "::1") return true;
+        if (host.StartsWith("10.")) return true;
+        if (host.StartsWith("192.168.")) return true;
+        if (host.StartsWith("169.254.")) return true;
+        if (System.Net.IPAddress.TryParse(host, out var ip))
+        {
+            var bytes = ip.GetAddressBytes();
+            if (bytes.Length == 4 && bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) return true;
+        }
+        return false;
+    }
 
     // GET /api/portfolio?fotografoId=1  (público — galeria de portfólio)
     [HttpGet]
@@ -73,6 +95,9 @@ public class PortfolioController : ControllerBase
     [Authorize]
     public async Task<IActionResult> Add([FromBody] AdicionarPortfolioRequest req)
     {
+        if (!IsUrlValida(req.Url))
+            return BadRequest(new { message = "A URL deve ser HTTPS e não pode apontar para endereços locais ou privados." });
+
         var fid      = FotografoId;
         var ordemMax = await _db.ImagensPortfolio
             .Where(i => i.FotografoId == fid)

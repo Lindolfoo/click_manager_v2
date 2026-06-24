@@ -1,6 +1,7 @@
 using ClickManagerApi.Models;
 using ClickManagerApi.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ClickManagerApi.Controllers;
 
@@ -19,6 +20,7 @@ public class ContactController : ControllerBase
 
     // POST /api/contact
     [HttpPost]
+    [EnableRateLimiting("contact")]
     public async Task<IActionResult> Post([FromBody] ContactRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Length < 3)

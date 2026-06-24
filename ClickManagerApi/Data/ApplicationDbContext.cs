@@ -43,6 +43,8 @@ public class ApplicationDbContext : DbContext
              .WithMany(f => f.Clientes)
              .HasForeignKey(c => c.FotografoId)
              .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasQueryFilter(c => !c.IsDeleted);
         });
 
         // ── Ensaio ───────────────────────────────────────────
@@ -60,6 +62,7 @@ public class ApplicationDbContext : DbContext
 
             e.HasIndex(en => en.DataHora);
             e.HasIndex(en => en.FotografoId);
+            e.HasQueryFilter(en => !en.IsDeleted);
         });
 
         // ── Contrato ─────────────────────────────────────────
@@ -100,36 +103,5 @@ public class ApplicationDbContext : DbContext
              .OnDelete(DeleteBehavior.Cascade);
         });
 
-        // ── Seed: fotógrafo de demonstração ──────────────────
-        mb.Entity<Fotografo>().HasData(new Fotografo
-        {
-            Id           = 1,
-            Nome         = "Matheus",
-            Email        = "matheus@studio.com",
-            SenhaHash    = "$2a$11$demo_hash_substituir_por_bcrypt",
-            PlanoAtivo   = "pro",
-            CriadoEm    = new DateTime(2026, 1, 1),
-            AtualizadoEm = new DateTime(2026, 1, 1),
-        });
-
-        mb.Entity<Cliente>().HasData(
-            new Cliente { Id=1, FotografoId=1, Nome="MARCELA", Email="marcela@cliente.local", TipoEnsaio="Casamento", Status="Pausado", CriadoEm=new DateTime(2026,1,10) },
-            new Cliente { Id=2, FotografoId=1, Nome="Virtor",  Email="virtor@cliente.local",  TipoEnsaio="Casamento", Status="Ativo",   CriadoEm=new DateTime(2026,1,12) }
-        );
-
-        mb.Entity<Ensaio>().HasData(
-            new Ensaio { Id=1, FotografoId=1, ClienteId=1, Titulo="Festa 15 Anos Marcela", DataHora=new DateTime(2026,3,25,15,0,0), Local="Sorocaba", Valor=700, Status="Agendado", CriadoEm=new DateTime(2026,1,10), AtualizadoEm=new DateTime(2026,1,10) },
-            new Ensaio { Id=2, FotografoId=1, ClienteId=2, Titulo="casamento",             DataHora=new DateTime(2026,3,24,15,0,0), Local="Igreja",   Valor=200, Status="Agendado", CriadoEm=new DateTime(2026,1,12), AtualizadoEm=new DateTime(2026,1,12) }
-        );
-
-        mb.Entity<Contrato>().HasData(
-            new Contrato { Id=1, EnsaioId=1, Numero="CTR16778",    Status="Assinado", CriadoEm=new DateTime(2026,1,10) },
-            new Contrato { Id=2, EnsaioId=2, Numero="CTR13245673", Status="Assinado", CriadoEm=new DateTime(2026,1,12) }
-        );
-
-        mb.Entity<Pagamento>().HasData(
-            new Pagamento { Id=1, EnsaioId=1, Valor=700, Tipo="Total", Metodo="Pix", Status="Pago", DataPagamento=new DateTime(2026,1,15), CriadoEm=new DateTime(2026,1,10) },
-            new Pagamento { Id=2, EnsaioId=2, Valor=200, Tipo="Total", Metodo="Pix", Status="Pago", DataPagamento=new DateTime(2026,1,16), CriadoEm=new DateTime(2026,1,12) }
-        );
     }
 }

@@ -15,7 +15,7 @@ public class PagamentosController : ControllerBase
     private readonly ApplicationDbContext _db;
     public PagamentosController(ApplicationDbContext db) => _db = db;
 
-    private int FotografoId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private int FotografoId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
 
     // GET /api/pagamentos
     [HttpGet]
@@ -41,6 +41,10 @@ public class PagamentosController : ControllerBase
     public async Task<IActionResult> Create([FromBody] Pagamento pagamento)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
+        var fid = FotografoId;
+        var ensaio = await _db.Ensaios
+            .FirstOrDefaultAsync(e => e.Id == pagamento.EnsaioId && e.FotografoId == fid);
+        if (ensaio is null) return NotFound(new { message = "Ensaio não encontrado." });
         pagamento.CriadoEm = DateTime.UtcNow;
         _db.Pagamentos.Add(pagamento);
         await _db.SaveChangesAsync();
@@ -51,7 +55,10 @@ public class PagamentosController : ControllerBase
     [HttpPatch("{id}/confirmar")]
     public async Task<IActionResult> Confirmar(int id)
     {
-        var p = await _db.Pagamentos.FindAsync(id);
+        var fid = FotografoId;
+        var p = await _db.Pagamentos
+            .Include(p => p.Ensaio)
+            .FirstOrDefaultAsync(p => p.Id == id && p.Ensaio.FotografoId == fid);
         if (p is null) return NotFound();
         p.Status        = "Pago";
         p.DataPagamento = DateTime.UtcNow;

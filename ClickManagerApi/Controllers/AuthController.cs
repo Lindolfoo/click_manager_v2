@@ -4,6 +4,7 @@ using ClickManagerApi.Models.Entities;
 using ClickManagerApi.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
@@ -13,25 +14,32 @@ namespace ClickManagerApi.Controllers;
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {
-    private readonly ApplicationDbContext _db;
-    private readonly IAuthService         _auth;
+    private readonly ApplicationDbContext  _db;
+    private readonly IAuthService          _auth;
+    private readonly ILogger<AuthController> _logger;
 
-    public AuthController(ApplicationDbContext db, IAuthService auth)
+    public AuthController(ApplicationDbContext db, IAuthService auth, ILogger<AuthController> logger)
     {
-        _db   = db;
-        _auth = auth;
+        _db     = db;
+        _auth   = auth;
+        _logger = logger;
     }
 
     // POST /api/auth/login
     [HttpPost("login")]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> Login([FromBody] LoginRequest req)
     {
         var fotografo = await _db.Fotografos
             .FirstOrDefaultAsync(f => f.Email == req.Email);
 
         if (fotografo is null || !BCrypt.Net.BCrypt.Verify(req.Senha, fotografo.SenhaHash))
+        {
+            _logger.LogWarning("Tentativa de login falhou para {Email}", req.Email);
             return Unauthorized(new { message = "Email ou senha inválidos." });
+        }
 
+        _logger.LogInformation("Login realizado: FotografoId={Id}", fotografo.Id);
         return Ok(BuildResponse(fotografo));
     }
 
@@ -39,6 +47,13 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest req)
     {
+        if (!ModelState.IsValid) return BadRequest(ModelState);
+
+        if (req.Senha.Length < 8 ||
+            !req.Senha.Any(char.IsUpper) ||
+            !req.Senha.Any(char.IsDigit))
+            return BadRequest(new { message = "A senha precisa ter ao menos 8 caracteres, uma letra maiúscula e um número." });
+
         if (await _db.Fotografos.AnyAsync(f => f.Email == req.Email))
             return Conflict(new { message = "Este e-mail já está cadastrado." });
 
@@ -56,10 +71,11 @@ public class AuthController : ControllerBase
         _db.Fotografos.Add(fotografo);
         await _db.SaveChangesAsync();
 
+        _logger.LogInformation("Novo registro: FotografoId={Id}", fotografo.Id);
         return Created($"/api/fotografos/{fotografo.Id}", BuildResponse(fotografo));
     }
 
-    private int FotografoId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private int FotografoId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
 
     private FotografoDto BuildDto(Fotografo f) => new()
     {

@@ -15,7 +15,7 @@ public class EnsaiosController : ControllerBase
     private readonly ApplicationDbContext _db;
     public EnsaiosController(ApplicationDbContext db) => _db = db;
 
-    private int FotografoId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private int FotografoId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
 
     // GET /api/ensaios?de=2026-01-01&ate=2026-12-31
     [HttpGet]
@@ -113,7 +113,10 @@ public class EnsaiosController : ControllerBase
         var e = await _db.Ensaios
             .FirstOrDefaultAsync(e => e.Id == id && e.FotografoId == FotografoId);
         if (e is null) return NotFound();
-        _db.Ensaios.Remove(e);
+
+        e.IsDeleted  = true;
+        e.ExcluidoEm = DateTime.UtcNow;
+
         await _db.SaveChangesAsync();
         return NoContent();
     }

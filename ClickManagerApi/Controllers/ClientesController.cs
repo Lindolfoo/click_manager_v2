@@ -15,7 +15,7 @@ public class ClientesController : ControllerBase
     private readonly ApplicationDbContext _db;
     public ClientesController(ApplicationDbContext db) => _db = db;
 
-    private int FotografoId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private int FotografoId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
 
     // GET /api/clientes
     [HttpGet]
@@ -86,9 +86,20 @@ public class ClientesController : ControllerBase
     public async Task<IActionResult> Delete(int id)
     {
         var c = await _db.Clientes
+            .Include(c => c.Ensaios)
             .FirstOrDefaultAsync(c => c.Id == id && c.FotografoId == FotografoId);
         if (c is null) return NotFound();
-        _db.Clientes.Remove(c);
+
+        var agora = DateTime.UtcNow;
+        c.IsDeleted  = true;
+        c.ExcluidoEm = agora;
+
+        foreach (var ensaio in c.Ensaios)
+        {
+            ensaio.IsDeleted  = true;
+            ensaio.ExcluidoEm = agora;
+        }
+
         await _db.SaveChangesAsync();
         return NoContent();
     }
